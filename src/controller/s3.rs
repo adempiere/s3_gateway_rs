@@ -97,7 +97,9 @@ fn get_valid_path_name(_value: String) -> String {
 }
 
 fn get_valid_file_path(_value: String) -> String {
-	let regex = Regex::new(r"[^A-Za-z0-9.-_]").unwrap();
+	// The hyphen goes last: in `.-_` it is a range from `.` to `_` that keeps `/`, `:`, `@`, `[`...
+	// and does not include the hyphen itself, so `-` was replaced by `_`.
+	let regex = Regex::new(r"[^A-Za-z0-9._-]").unwrap();
     regex.replace_all(&_value, "_").to_string()
 }
 
