@@ -180,7 +180,8 @@ pub async fn get_list_objects(_client_id: Option<String>, _container_id: Option<
     let client = Client::new(_base_url.clone(), Some(Box::new(static_provider)), _cert_file_path, None).unwrap();
     let _value = get_valid_path(_client_id, _container_id, _container_type, _table_name, _column_name, _record_id, _user_id, _role_id, true);
     let _prefix = match _value {
-        Ok(_folder_name) => Some(_folder_name),
+        // Trailing slash so the folder of record 1234 does not also list record 12345
+        Ok(_folder_name) => Some(format!("{}/", _folder_name.trim_end_matches('/'))),
         Err(error) => {
             log::warn!("Error Getting path {:?}", error);
             return Err(Error::new(ErrorKind::InvalidData.into(), error))
@@ -229,7 +230,8 @@ pub struct Resource {
 impl ResourceResponse {
     pub fn new(_data: ListObjectsV2Response) -> Self {
         ResourceResponse {
-            parent_folder: _data.prefix,
+            // Keep the folder without the trailing slash used for listing
+            parent_folder: _data.prefix.map(|_prefix| _prefix.trim_end_matches('/').to_string()),
             resources: Some(_data.contents.iter().map(|_content| {
                 let _file_name = _content.to_owned().name;
                 let _content_type = mime_guess::from_path(Path::new(&_file_name)).first_or_octet_stream();
